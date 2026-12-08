@@ -63,7 +63,7 @@ export function DeviceType() { return "keyboard"; }
 export function Size() { return [17, 6]; }
 export function DefaultPosition() { return [10, 100]; }
 export function DefaultScale() { return 8.0; }
-export function ImageUrl() { return ""; }
+export function ImageUrl() { return "https://raw.githubusercontent.com/Hoasker/signalrgb-ajazz-mk870pro/main/Ajazz_MK870Pro.png"; }
 
 export function ControllableParameters() {
 	return [
