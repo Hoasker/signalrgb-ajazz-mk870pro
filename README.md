@@ -12,7 +12,7 @@ per key, frame by frame, so its lighting stays in sync with the rest of your RGB
 Other Ajazz keyboards (such as the AK980 Pro and MJ84+) share this VID:PID. SignalRGB will pick them up
 with this plugin too, but with the MK870 Pro layout (TKL, 87 keys).
 
-2.4G and Bluetooth modes are not supported.
+2.4G and Bluetooth modes are not supported. Connect the keyboard with the USB cable.
 
 ## Installation
 
@@ -28,6 +28,11 @@ with this plugin too, but with the MK870 Pro layout (TKL, 87 keys).
 | Lighting Mode | `Canvas`: SignalRGB effects. `Forced`: one color for the whole keyboard | `Canvas` |
 | Forced Color | Color used in `Forced` mode | `#009bde` |
 | Shutdown Color | Color sent when SignalRGB closes or the PC goes to sleep | `#000000` |
+| Brightness | Keyboard brightness, 0–100%. In `Canvas` mode it is applied on top of SignalRGB's global brightness, so you can dim the keyboard on its own while the global slider still controls all devices together. In `Forced` mode and for the Shutdown Color it is the only brightness applied (0 turns them off too) | `100` |
+| Key Layout | How effects map onto the keys. `Physical`: each key sits at its real position (wide keys at their center, gaps between key groups), so waves and gradients flow across the keyboard evenly. `Compact`: an even grid of 17×6 keys. Both take the same space on the canvas | `Physical` |
+| White Balance Red / Green / Blue | Per-channel color correction, 0–100%. Use it to match the keyboard's white to your other devices | `100` |
+
+The keyboard's position, scale and rotation on the canvas are set in SignalRGB's own layout editor.
 
 ## How it works
 
