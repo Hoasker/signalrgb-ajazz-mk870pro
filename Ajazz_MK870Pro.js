@@ -2,6 +2,8 @@ const REPORT_SIZE = 64;
 const HEADER_SIZE = 8;
 const CHUNK_SIZE = REPORT_SIZE - HEADER_SIZE;
 const CMD_STREAM = 0x32;
+const DEFAULT_FORCED_COLOR = "#009bde";
+const DEFAULT_SHUTDOWN_COLOR = "#000000";
 
 const KEY_TABLE = [
 	["Esc", 0, 0, 0, 0, 1], ["F1", 1, 1, 0, 2, 1], ["F2", 2, 2, 0, 3, 1], ["F3", 3, 3, 0, 4, 1], ["F4", 4, 4, 0, 5, 1],
@@ -35,18 +37,19 @@ const KEY_TABLE = [
 	["Left Arrow", 88, 14, 5, 15.25, 1], ["Down Arrow", 89, 15, 5, 16.25, 1], ["Right Arrow", 91, 16, 5, 17.25, 1],
 ];
 
-const PHYSICAL_ROW_Y = [1, 4, 6, 8, 10, 12];
+const CELLS_PER_KEY = 8;
+const PHYSICAL_ROW_TOP = [0, 1.5, 2.5, 3.5, 4.5, 5.5];
 
 export const KEYS = KEY_TABLE.map(([name, led, x, row, left, width]) => ({
 	name,
 	led,
-	compact: [2 * x + 1, 2 * row + 1],
-	physical: [Math.round(2 * left + width), PHYSICAL_ROW_Y[row]],
+	compact: [CELLS_PER_KEY * x + CELLS_PER_KEY / 2, CELLS_PER_KEY * row + CELLS_PER_KEY / 2],
+	physical: [CELLS_PER_KEY * (left + width / 2), CELLS_PER_KEY * (PHYSICAL_ROW_TOP[row] + 0.5)],
 }));
 
 export const LAYOUTS = {
-	Physical: { size: [37, 13], positions: KEYS.map(k => k.physical) },
-	Compact: { size: [34, 12], positions: KEYS.map(k => k.compact) },
+	Physical: { size: [18.25 * CELLS_PER_KEY, 6.5 * CELLS_PER_KEY], positions: KEYS.map(k => k.physical) },
+	Compact: { size: [17 * CELLS_PER_KEY, 6 * CELLS_PER_KEY], positions: KEYS.map(k => k.compact) },
 };
 
 const toByte = v => Math.min(255, Math.max(0, Math.round(v)));
@@ -75,16 +78,16 @@ export function VendorId() { return 0x0C45; }
 export function ProductId() { return 0x8802; }
 export function Publisher() { return "Hoasker"; }
 export function DeviceType() { return "keyboard"; }
-export function Size() { return LAYOUTS.Physical.size; }
+export function Size() { return currentLayout().size; }
 export function DefaultPosition() { return [10, 100]; }
-export function DefaultScale() { return 4.0; }
+export function DefaultScale() { return 1.0; }
 export function ImageUrl() { return "https://raw.githubusercontent.com/Hoasker/signalrgb-ajazz-mk870pro/main/Ajazz_MK870Pro.png"; }
 
 export function ControllableParameters() {
 	return [
-		{ property: "shutdownColor", group: "lighting", label: "Shutdown Color", min: "0", max: "360", type: "color", default: "#000000" },
+		{ property: "shutdownColor", group: "lighting", label: "Shutdown Color", min: "0", max: "360", type: "color", default: DEFAULT_SHUTDOWN_COLOR },
 		{ property: "LightingMode", group: "lighting", label: "Lighting Mode", type: "combobox", values: ["Canvas", "Forced"], default: "Canvas" },
-		{ property: "forcedColor", group: "lighting", label: "Forced Color", min: "0", max: "360", type: "color", default: "#009bde" },
+		{ property: "forcedColor", group: "lighting", label: "Forced Color", min: "0", max: "360", type: "color", default: DEFAULT_FORCED_COLOR },
 		{ property: "keyboardBrightness", group: "lighting", label: "Brightness", step: "1", type: "number", min: "0", max: "100", default: "100" },
 		{ property: "keyLayout", group: "layout", label: "Key Layout", type: "combobox", values: ["Physical", "Compact"], default: "Physical" },
 		{ property: "whiteBalanceRed", group: "color", label: "White Balance Red", step: "1", type: "number", min: "0", max: "100", default: "100" },
@@ -94,9 +97,8 @@ export function ControllableParameters() {
 }
 
 const LED_NAMES = KEYS.map(k => k.name);
-const LED_POSITIONS = LAYOUTS.Physical.positions;
 export function LedNames() { return LED_NAMES; }
-export function LedPositions() { return LED_POSITIONS; }
+export function LedPositions() { return currentLayout().positions; }
 
 export function Validate(endpoint) {
 	return endpoint.usage_page === 0xFF68;
@@ -133,15 +135,15 @@ function channelScales() {
 }
 
 export function Render() {
-	if (LightingMode === "Forced") {
-		sendColor(forcedColor);
+	if (typeof LightingMode !== "undefined" && LightingMode === "Forced") {
+		sendColor(typeof forcedColor === "undefined" ? DEFAULT_FORCED_COLOR : forcedColor);
 	} else {
 		sendColors(currentLayout().positions.map(([x, y]) => device.color(x, y)));
 	}
 }
 
 export function Shutdown(SystemSuspending) {
-	sendColor(shutdownColor);
+	sendColor(typeof shutdownColor === "undefined" ? DEFAULT_SHUTDOWN_COLOR : shutdownColor);
 }
 
 function sendColor(hex) {
